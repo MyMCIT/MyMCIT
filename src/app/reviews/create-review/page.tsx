@@ -7,15 +7,19 @@ export const metadata = {
   title: "Create Review",
 };
 
-export default async function CreateReviewPage() {
+export default function CreateReviewPage() {
+  return (
+    <Suspense fallback={<div>Loading form...</div>}>
+      <CreateReviewPageContent />
+    </Suspense>
+  );
+}
+
+async function CreateReviewPageContent() {
   const courses = await getCourses();
   const sortedCourses = [...courses].sort((a, b) =>
     a.course_code.localeCompare(b.course_code),
   );
   const semesters = await getCachedRecentSemesters();
-  return (
-    <Suspense fallback={<div>Loading form...</div>}>
-      <CreateReviewForm courses={sortedCourses} semesters={semesters} />
-    </Suspense>
-  );
+  return <CreateReviewForm courses={sortedCourses} semesters={semesters} />;
 }

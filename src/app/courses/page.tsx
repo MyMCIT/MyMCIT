@@ -6,11 +6,15 @@ export const metadata = {
   title: "Courses",
 };
 
-export default async function CoursesPage() {
-  const courses = await getCourses();
+export default function CoursesPage() {
   return (
     <Suspense fallback={<div>Loading courses...</div>}>
-      <CoursesGrid courses={courses} />
+      <CoursesPageContent />
     </Suspense>
   );
+}
+
+async function CoursesPageContent() {
+  const courses = await getCourses();
+  return <CoursesGrid courses={courses} />;
 }
