@@ -65,9 +65,10 @@ function UserComponent({
          ? user.user_metadata.email
        : user?.email;
 
-        // if the user is not null and the email does not end with engineering.upenn.edu, don't let the user sign in
-        if (user && (!verifiedEmail?.toLowerCase().endsWith("@engineering.upenn.edu") || !verifiedEmail?.toLowerCase().endsWith("@seas.upenn.edu"))) {
-       // if (user && !user.email?.endsWith("@engineering.upenn.edu")) {
+        const email = verifiedEmail?.toLowerCase() ?? "";
+        const allowed = email.endsWith("@engineering.upenn.edu") || email.endsWith("@seas.upenn.edu");
+
+        if (user && !allowed) {
           track("Non-engineering-User-Login-Attempt"); // log the event for analytics
           await supabase.auth.signOut(); // sign out the user
           user = null; // set the user to null
