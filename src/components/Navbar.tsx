@@ -21,6 +21,7 @@ import { supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 import { track } from "@vercel/analytics";
 import AddReviewButton from "@/components/AddReviewButton";
+import { isAllowedEmail } from "@/lib/allowed-email";
 
 const StyledLink = styled(Link)`
   text-decoration: none;
@@ -65,9 +66,8 @@ function UserComponent({
          ? user.user_metadata.email
        : user?.email;
 
-        // if the user is not null and the email does not end with engineering.upenn.edu, don't let the user sign in
-        if (user && !verifiedEmail?.toLowerCase().endsWith("@engineering.upenn.edu")) {
-       // if (user && !user.email?.endsWith("@engineering.upenn.edu")) {
+        // if the user is not null and the email is not from an allowed Penn Engineering domain, don't let the user sign in
+        if (user && !isAllowedEmail(verifiedEmail)) {
           track("Non-engineering-User-Login-Attempt"); // log the event for analytics
           await supabase.auth.signOut(); // sign out the user
           user = null; // set the user to null
@@ -260,7 +260,7 @@ export default function Navbar({
         open={emailError}
         autoHideDuration={6000}
         onClose={() => setEmailError(false)}
-        message="Login failed. Please use your Engineering Penn email."
+        message="Login failed. Please use your @engineering.upenn.edu or @seas.upenn.edu email."
       />
     </AppBar>
   );

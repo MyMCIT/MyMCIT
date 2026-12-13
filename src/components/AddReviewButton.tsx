@@ -25,9 +25,6 @@ export default function AddReviewButton() {
         .signInWithOAuth({
           provider: "google",
           options: {
-            queryParams: {
-              hd: "engineering.upenn.edu",
-            },
             redirectTo: `${baseUrl}/reviews/create-review`,
           },
         })
