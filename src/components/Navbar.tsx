@@ -55,36 +55,42 @@ function UserComponent({
     setAnchorEl(null);
   };
 
-  useEffect(() => {
-    const { data: authListener } = supabase.auth.onAuthStateChange(
-      async (event: string, session: Session | null) => {
-        let user = session?.user ?? null;
+  
+useEffect(() => {
+  const {
+    data: { subscription },
+  } = supabase.auth.onAuthStateChange((event, session) => {
+    const currentUser = session?.user ?? null;
 
-        const verifiedEmail =
-         typeof user?.user_metadata?.email === "string"
-         ? user.user_metadata.email
-       : user?.email;
+    const email = currentUser?.email?.toLowerCase() ?? "";
 
-        const email = verifiedEmail?.toLowerCase() ?? "";
-        const allowed = email.endsWith("@engineering.upenn.edu") || email.endsWith("@seas.upenn.edu");
+    const allowed =
+      email.endsWith("@engineering.upenn.edu") ||
+      email.endsWith("@seas.upenn.edu");
 
-        if (user && !allowed) {
-          track("Non-engineering-User-Login-Attempt"); // log the event for analytics
-          await supabase.auth.signOut(); // sign out the user
-          user = null; // set the user to null
-          router.push("/"); // kick the user to '/' route
-          // display a toast to the user that they need to use their Engineering email
-          setEmailError(true);
-        }
+    if (currentUser && !allowed) {
+      track("Non-engineering-User-Login-Attempt");
 
-        setUser(user);
-      },
-    );
+      setUser(null);
+      setEmailError(true);
 
-    return () => {
-      authListener.subscription.unsubscribe();
-    };
-  }, [router, setEmailError]);
+      // Perform sign-out outside the auth callback.
+      setTimeout(() => {
+        void supabase.auth.signOut();
+        router.push("/");
+      }, 0);
+
+      return;
+    }
+
+    setUser(currentUser);
+  });
+
+  return () => {
+    subscription.unsubscribe();
+  };
+}, [router, setEmailError]);
+
 
   if (user) {
     return (
@@ -166,13 +172,9 @@ function UserComponent({
           .signInWithOAuth({
             provider: "google",
             options: {
-              queryParams: {
-                hd: "engineering.upenn.edu", // only allow UPenn Engineering emails
-              },
-              redirectTo: `${baseUrl}`, // redirect to route after OAuth complete
+              redirectTo: baseUrl,
             },
           })
-          .catch(console.error);
       }}
       style={{ color: "white" }}
     >
