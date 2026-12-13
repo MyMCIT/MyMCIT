@@ -60,8 +60,14 @@ function UserComponent({
       async (event: string, session: Session | null) => {
         let user = session?.user ?? null;
 
+        const verifiedEmail =
+         typeof user?.user_metadata?.email === "string"
+         ? user.user_metadata.email
+       : user?.email;
+
         // if the user is not null and the email does not end with engineering.upenn.edu, don't let the user sign in
-        if (user && !user.email?.endsWith("@engineering.upenn.edu")) {
+        if (user && !verifiedEmail?.toLowerCase().endsWith("@engineering.upenn.edu")) {
+       // if (user && !user.email?.endsWith("@engineering.upenn.edu")) {
           track("Non-engineering-User-Login-Attempt"); // log the event for analytics
           await supabase.auth.signOut(); // sign out the user
           user = null; // set the user to null
