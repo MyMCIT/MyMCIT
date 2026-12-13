@@ -6,11 +6,15 @@ export const metadata = {
   title: "Reviews",
 };
 
-export default async function ReviewsPage() {
-  const reviews = await getReviewsWithCourses();
+export default function ReviewsPage() {
   return (
     <Suspense fallback={<div>Loading reviews...</div>}>
-      <ReviewsList reviews={reviews} />
+      <ReviewsPageContent />
     </Suspense>
   );
+}
+
+async function ReviewsPageContent() {
+  const reviews = await getReviewsWithCourses();
+  return <ReviewsList reviews={reviews} />;
 }
